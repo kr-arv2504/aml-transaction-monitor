@@ -1,9 +1,9 @@
 {
   "load_date": "2025-12-31",
   "rules": {
-    "structuring": {"threshold": 10000, "band": 0.9, "window_days": 3, "min_count": 3},
-    "velocity": {"history_days": 30, "min_history_days": 5, "count_multiplier": 5, "min_count": 8, "amount_multiplier": 20, "min_amount": 5000},
-    "pass_through": {"min_amount": 10000, "window_hours": 24, "tolerance": 0.05},
-    "dormant_reactivation": {"dormant_days": 180, "burst_days": 7, "min_count": 5}
+    "structuring": {"threshold": 11000, "band": 0.8, "window_days": 3, "min_count": 3},
+    "velocity": {"history_days": 30, "min_history_days": 5, "count_multiplier": 4, "min_count": 8, "amount_multiplier": 15, "min_amount": 5000},
+    "pass_through": {"min_amount": 8000, "window_hours": 36, "tolerance": 0.1},
+    "dormant_reactivation": {"dormant_days": 150, "burst_days": 7, "min_count": 4}
   }
 }
