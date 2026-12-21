@@ -1,0 +1,898 @@
+{
+  "comparison": {
+    "required_command_option": "--compare <baseline-run-id>",
+    "status": "not_requested"
+  },
+  "config": {
+    "data_profile": {
+      "country_weights": {
+        "CZ": 0.16666666666666666,
+        "DE": 0.16666666666666666,
+        "FR": 0.16666666666666666,
+        "GB": 0.16666666666666666,
+        "PL": 0.16666666666666666,
+        "US": 0.16666666666666666
+      },
+      "risk_category_weights": {
+        "high": 0.05,
+        "low": 0.7,
+        "medium": 0.25
+      },
+      "segment_weights": {
+        "corporate": 0.1,
+        "retail": 0.7,
+        "sme": 0.2
+      },
+      "version": "synthetic-reference-v1"
+    },
+    "load_date": "2025-12-31",
+    "rules": {
+      "dormant_reactivation": {
+        "burst_days": 7,
+        "dormant_days": 150,
+        "min_count": 4
+      },
+      "pass_through": {
+        "min_amount": 8000,
+        "tolerance": 0.1,
+        "window_hours": 36
+      },
+      "structuring": {
+        "band": 0.8,
+        "min_count": 3,
+        "threshold": 11000,
+        "window_days": 3
+      },
+      "velocity": {
+        "amount_multiplier": 15,
+        "count_multiplier": 4,
+        "history_days": 30,
+        "min_amount": 5000,
+        "min_count": 8,
+        "min_history_days": 5
+      }
+    }
+  },
+  "config_sha256": "b8f563fe4d4026f0f172dfbba2d0c71a1fd12e69b1269e172a66ef2a382423e5",
+  "dataset_sha256": "de9fdf6457fa0fe15d64261d8cf13631af941427c21d4ab15b6573cbddeac7ea",
+  "evidence_gaps": [
+    "no blacklist/reference-list version history in this demo",
+    "no risk scoring model or model-version history in this demo",
+    "no external feed or production batch logs in this demo",
+    "repository state does not prove deployment to production"
+  ],
+  "generated_at": "2026-12-21T06:11:46.916028+00:00",
+  "git_branch": "main",
+  "git_commit": "bfa528178efa0452039f5a9864c99d718cde6763",
+  "output_dir": "output\\runs\\main-50k-baseline",
+  "run_id": "main-50k-baseline",
+  "seed": 42,
+  "snapshot": {
+    "appended_transactions": 0,
+    "base_requested_counts": {
+      "accounts": 3000,
+      "customers": 2000,
+      "transactions": 50000
+    },
+    "created_in_this_run": false,
+    "dataset_sha256": "de9fdf6457fa0fe15d64261d8cf13631af941427c21d4ab15b6573cbddeac7ea",
+    "path": "output\\validation-snapshot-50k",
+    "profile": {
+      "country_weights": {
+        "CZ": 0.16666666666666666,
+        "DE": 0.16666666666666666,
+        "FR": 0.16666666666666666,
+        "GB": 0.16666666666666666,
+        "PL": 0.16666666666666666,
+        "US": 0.16666666666666666
+      },
+      "risk_category_weights": {
+        "high": 0.05,
+        "low": 0.7,
+        "medium": 0.25
+      },
+      "segment_weights": {
+        "corporate": 0.1,
+        "retail": 0.7,
+        "sme": 0.2
+      },
+      "version": "synthetic-reference-v1"
+    }
+  },
+  "source_worktree_dirty": false,
+  "stages": [
+    {
+      "appended_transactions": 0,
+      "customers_by_country": {
+        "CZ": 334,
+        "DE": 350,
+        "FR": 346,
+        "GB": 326,
+        "PL": 312,
+        "US": 332
+      },
+      "customers_by_risk_category": {
+        "high": 82,
+        "low": 1441,
+        "medium": 477
+      },
+      "customers_by_segment": {
+        "corporate": 200,
+        "retail": 1422,
+        "sme": 378
+      },
+      "dataset_sha256": "de9fdf6457fa0fe15d64261d8cf13631af941427c21d4ab15b6573cbddeac7ea",
+      "duration_seconds": 0.2363,
+      "row_counts": {
+        "accounts": 3000,
+        "customers": 2000,
+        "injected_label": 595,
+        "transactions": 50375
+      },
+      "snapshot_created": false,
+      "snapshot_dir": "output\\validation-snapshot-50k",
+      "snapshot_sha256": "de9fdf6457fa0fe15d64261d8cf13631af941427c21d4ab15b6573cbddeac7ea",
+      "stage": "generate_or_load_inputs"
+    },
+    {
+      "duration_seconds": 0.1829,
+      "stage": "load_sqlite",
+      "table_rows": {
+        "accounts": 3000,
+        "customers": 2000,
+        "injected_label": 595,
+        "transactions": 50375
+      }
+    },
+    {
+      "checks": 7,
+      "duration_seconds": 0.1484,
+      "stage": "data_quality",
+      "violations": 778,
+      "violations_by_check": {
+        "account_opened_after_first_transaction": 27,
+        "duplicate_transaction_ids": 100,
+        "future_dated_transactions": 50,
+        "missing_or_zero_amount": 150,
+        "negative_credit_amount": 100,
+        "nonstandard_currency": 251,
+        "orphan_transactions": 100
+      }
+    },
+    {
+      "clean_rows": 49875,
+      "duration_seconds": 0.1166,
+      "excluded_rows": 500,
+      "raw_rows": 50375,
+      "stage": "clean_transactions"
+    },
+    {
+      "alert_total": 191,
+      "alerts_by_rule": {
+        "dormant_reactivation": 16,
+        "pass_through": 41,
+        "structuring": 21,
+        "velocity": 113
+      },
+      "duration_seconds": 2.052,
+      "stage": "aml_rules"
+    },
+    {
+      "duration_seconds": 0.0151,
+      "evaluated_rules": 4,
+      "results": [
+        {
+          "alerted_accounts": 16,
+          "false_positives": 1,
+          "missed": 5,
+          "planted_accounts": 20,
+          "precision": 0.9375,
+          "recall": 0.75,
+          "rule": "dormant_reactivation",
+          "true_positives": 15
+        },
+        {
+          "alerted_accounts": 41,
+          "false_positives": 1,
+          "missed": 0,
+          "planted_accounts": 40,
+          "precision": 0.9756097561,
+          "recall": 1.0,
+          "rule": "pass_through",
+          "true_positives": 40
+        },
+        {
+          "alerted_accounts": 21,
+          "false_positives": 0,
+          "missed": 9,
+          "planted_accounts": 30,
+          "precision": 1.0,
+          "recall": 0.7,
+          "rule": "structuring",
+          "true_positives": 21
+        },
+        {
+          "alerted_accounts": 113,
+          "false_positives": 103,
+          "missed": 10,
+          "planted_accounts": 20,
+          "precision": 0.0884955752,
+          "recall": 0.5,
+          "rule": "velocity",
+          "true_positives": 10
+        }
+      ],
+      "stage": "evaluation"
+    },
+    {
+      "duration_seconds": 0.3577,
+      "output_files": [
+        "alerts.csv",
+        "alerts_by_profile.csv",
+        "aml.db",
+        "customer_profile.csv",
+        "dq_report.csv",
+        "evaluation.csv",
+        "report.html",
+        "transactions_by_profile.csv",
+        "transactions_daily.csv"
+      ],
+      "stage": "report_generation"
+    }
+  ],
+  "summary": {
+    "accounts": 3000,
+    "alert_total": 191,
+    "alerts_by_customer_profile": [
+      {
+        "alerts": 5,
+        "country": "CZ",
+        "risk_category": "low",
+        "segment": "corporate"
+      },
+      {
+        "alerts": 1,
+        "country": "CZ",
+        "risk_category": "medium",
+        "segment": "corporate"
+      },
+      {
+        "alerts": 1,
+        "country": "DE",
+        "risk_category": "low",
+        "segment": "corporate"
+      },
+      {
+        "alerts": 1,
+        "country": "FR",
+        "risk_category": "low",
+        "segment": "corporate"
+      },
+      {
+        "alerts": 2,
+        "country": "FR",
+        "risk_category": "medium",
+        "segment": "corporate"
+      },
+      {
+        "alerts": 1,
+        "country": "GB",
+        "risk_category": "low",
+        "segment": "corporate"
+      },
+      {
+        "alerts": 2,
+        "country": "GB",
+        "risk_category": "medium",
+        "segment": "corporate"
+      },
+      {
+        "alerts": 2,
+        "country": "PL",
+        "risk_category": "high",
+        "segment": "corporate"
+      },
+      {
+        "alerts": 5,
+        "country": "US",
+        "risk_category": "low",
+        "segment": "corporate"
+      },
+      {
+        "alerts": 1,
+        "country": "US",
+        "risk_category": "medium",
+        "segment": "corporate"
+      },
+      {
+        "alerts": 1,
+        "country": "CZ",
+        "risk_category": "high",
+        "segment": "retail"
+      },
+      {
+        "alerts": 9,
+        "country": "CZ",
+        "risk_category": "low",
+        "segment": "retail"
+      },
+      {
+        "alerts": 3,
+        "country": "CZ",
+        "risk_category": "medium",
+        "segment": "retail"
+      },
+      {
+        "alerts": 1,
+        "country": "DE",
+        "risk_category": "high",
+        "segment": "retail"
+      },
+      {
+        "alerts": 12,
+        "country": "DE",
+        "risk_category": "low",
+        "segment": "retail"
+      },
+      {
+        "alerts": 3,
+        "country": "DE",
+        "risk_category": "medium",
+        "segment": "retail"
+      },
+      {
+        "alerts": 2,
+        "country": "FR",
+        "risk_category": "high",
+        "segment": "retail"
+      },
+      {
+        "alerts": 11,
+        "country": "FR",
+        "risk_category": "low",
+        "segment": "retail"
+      },
+      {
+        "alerts": 11,
+        "country": "FR",
+        "risk_category": "medium",
+        "segment": "retail"
+      },
+      {
+        "alerts": 1,
+        "country": "GB",
+        "risk_category": "high",
+        "segment": "retail"
+      },
+      {
+        "alerts": 17,
+        "country": "GB",
+        "risk_category": "low",
+        "segment": "retail"
+      },
+      {
+        "alerts": 3,
+        "country": "GB",
+        "risk_category": "medium",
+        "segment": "retail"
+      },
+      {
+        "alerts": 1,
+        "country": "PL",
+        "risk_category": "high",
+        "segment": "retail"
+      },
+      {
+        "alerts": 18,
+        "country": "PL",
+        "risk_category": "low",
+        "segment": "retail"
+      },
+      {
+        "alerts": 4,
+        "country": "PL",
+        "risk_category": "medium",
+        "segment": "retail"
+      },
+      {
+        "alerts": 2,
+        "country": "US",
+        "risk_category": "high",
+        "segment": "retail"
+      },
+      {
+        "alerts": 30,
+        "country": "US",
+        "risk_category": "low",
+        "segment": "retail"
+      },
+      {
+        "alerts": 6,
+        "country": "CZ",
+        "risk_category": "low",
+        "segment": "sme"
+      },
+      {
+        "alerts": 1,
+        "country": "CZ",
+        "risk_category": "medium",
+        "segment": "sme"
+      },
+      {
+        "alerts": 7,
+        "country": "DE",
+        "risk_category": "low",
+        "segment": "sme"
+      },
+      {
+        "alerts": 1,
+        "country": "DE",
+        "risk_category": "medium",
+        "segment": "sme"
+      },
+      {
+        "alerts": 6,
+        "country": "FR",
+        "risk_category": "low",
+        "segment": "sme"
+      },
+      {
+        "alerts": 2,
+        "country": "FR",
+        "risk_category": "medium",
+        "segment": "sme"
+      },
+      {
+        "alerts": 5,
+        "country": "GB",
+        "risk_category": "low",
+        "segment": "sme"
+      },
+      {
+        "alerts": 5,
+        "country": "PL",
+        "risk_category": "low",
+        "segment": "sme"
+      },
+      {
+        "alerts": 2,
+        "country": "PL",
+        "risk_category": "medium",
+        "segment": "sme"
+      },
+      {
+        "alerts": 4,
+        "country": "US",
+        "risk_category": "low",
+        "segment": "sme"
+      },
+      {
+        "alerts": 2,
+        "country": "US",
+        "risk_category": "medium",
+        "segment": "sme"
+      }
+    ],
+    "alerts_by_rule": {
+      "dormant_reactivation": 16,
+      "pass_through": 41,
+      "structuring": 21,
+      "velocity": 113
+    },
+    "clean_amount_total": 45234594.44,
+    "clean_transactions": 49875,
+    "customers": 2000,
+    "customers_by_country": {
+      "CZ": 334,
+      "DE": 350,
+      "FR": 346,
+      "GB": 326,
+      "PL": 312,
+      "US": 332
+    },
+    "customers_by_risk_category": {
+      "high": 82,
+      "low": 1441,
+      "medium": 477
+    },
+    "customers_by_segment": {
+      "corporate": 200,
+      "retail": 1422,
+      "sme": 378
+    },
+    "dq_violations_by_check": {
+      "account_opened_after_first_transaction": 27,
+      "duplicate_transaction_ids": 100,
+      "future_dated_transactions": 50,
+      "missing_or_zero_amount": 150,
+      "negative_credit_amount": 100,
+      "nonstandard_currency": 251,
+      "orphan_transactions": 100
+    },
+    "dq_violations_total": 778,
+    "excluded_transactions": 500,
+    "injected_labels": 595,
+    "raw_amount_total": 45356139.14,
+    "raw_transactions": 50375,
+    "transactions_by_customer_profile": [
+      {
+        "amount_total": 85462.86,
+        "country": "CZ",
+        "risk_category": "high",
+        "segment": "corporate",
+        "transactions": 19
+      },
+      {
+        "amount_total": 1651468.87,
+        "country": "CZ",
+        "risk_category": "low",
+        "segment": "corporate",
+        "transactions": 531
+      },
+      {
+        "amount_total": 695365.69,
+        "country": "CZ",
+        "risk_category": "medium",
+        "segment": "corporate",
+        "transactions": 231
+      },
+      {
+        "amount_total": 109244.38,
+        "country": "DE",
+        "risk_category": "high",
+        "segment": "corporate",
+        "transactions": 34
+      },
+      {
+        "amount_total": 1757466.97,
+        "country": "DE",
+        "risk_category": "low",
+        "segment": "corporate",
+        "transactions": 576
+      },
+      {
+        "amount_total": 343866.99,
+        "country": "DE",
+        "risk_category": "medium",
+        "segment": "corporate",
+        "transactions": 115
+      },
+      {
+        "amount_total": 30609.56,
+        "country": "FR",
+        "risk_category": "high",
+        "segment": "corporate",
+        "transactions": 13
+      },
+      {
+        "amount_total": 2018432.31,
+        "country": "FR",
+        "risk_category": "low",
+        "segment": "corporate",
+        "transactions": 672
+      },
+      {
+        "amount_total": 228823.91,
+        "country": "FR",
+        "risk_category": "medium",
+        "segment": "corporate",
+        "transactions": 68
+      },
+      {
+        "amount_total": 5200.94,
+        "country": "GB",
+        "risk_category": "high",
+        "segment": "corporate",
+        "transactions": 3
+      },
+      {
+        "amount_total": 1449126.43,
+        "country": "GB",
+        "risk_category": "low",
+        "segment": "corporate",
+        "transactions": 451
+      },
+      {
+        "amount_total": 2392097.33,
+        "country": "GB",
+        "risk_category": "medium",
+        "segment": "corporate",
+        "transactions": 802
+      },
+      {
+        "amount_total": 1084648.38,
+        "country": "PL",
+        "risk_category": "high",
+        "segment": "corporate",
+        "transactions": 384
+      },
+      {
+        "amount_total": 883642.51,
+        "country": "PL",
+        "risk_category": "low",
+        "segment": "corporate",
+        "transactions": 345
+      },
+      {
+        "amount_total": 666435.94,
+        "country": "PL",
+        "risk_category": "medium",
+        "segment": "corporate",
+        "transactions": 222
+      },
+      {
+        "amount_total": 279817.95,
+        "country": "US",
+        "risk_category": "high",
+        "segment": "corporate",
+        "transactions": 95
+      },
+      {
+        "amount_total": 2015913.19,
+        "country": "US",
+        "risk_category": "low",
+        "segment": "corporate",
+        "transactions": 659
+      },
+      {
+        "amount_total": 624977.18,
+        "country": "US",
+        "risk_category": "medium",
+        "segment": "corporate",
+        "transactions": 177
+      },
+      {
+        "amount_total": 183715.29,
+        "country": "CZ",
+        "risk_category": "high",
+        "segment": "retail",
+        "transactions": 446
+      },
+      {
+        "amount_total": 1888780.25,
+        "country": "CZ",
+        "risk_category": "low",
+        "segment": "retail",
+        "transactions": 3714
+      },
+      {
+        "amount_total": 459604.72,
+        "country": "CZ",
+        "risk_category": "medium",
+        "segment": "retail",
+        "transactions": 954
+      },
+      {
+        "amount_total": 72680.98,
+        "country": "DE",
+        "risk_category": "high",
+        "segment": "retail",
+        "transactions": 158
+      },
+      {
+        "amount_total": 2421847.33,
+        "country": "DE",
+        "risk_category": "low",
+        "segment": "retail",
+        "transactions": 5521
+      },
+      {
+        "amount_total": 632709.18,
+        "country": "DE",
+        "risk_category": "medium",
+        "segment": "retail",
+        "transactions": 1319
+      },
+      {
+        "amount_total": 166182.41,
+        "country": "FR",
+        "risk_category": "high",
+        "segment": "retail",
+        "transactions": 55
+      },
+      {
+        "amount_total": 1589344.36,
+        "country": "FR",
+        "risk_category": "low",
+        "segment": "retail",
+        "transactions": 3369
+      },
+      {
+        "amount_total": 1018908.49,
+        "country": "FR",
+        "risk_category": "medium",
+        "segment": "retail",
+        "transactions": 1675
+      },
+      {
+        "amount_total": 199189.48,
+        "country": "GB",
+        "risk_category": "high",
+        "segment": "retail",
+        "transactions": 484
+      },
+      {
+        "amount_total": 2328147.77,
+        "country": "GB",
+        "risk_category": "low",
+        "segment": "retail",
+        "transactions": 4626
+      },
+      {
+        "amount_total": 555463.87,
+        "country": "GB",
+        "risk_category": "medium",
+        "segment": "retail",
+        "transactions": 1184
+      },
+      {
+        "amount_total": 309756.14,
+        "country": "PL",
+        "risk_category": "high",
+        "segment": "retail",
+        "transactions": 727
+      },
+      {
+        "amount_total": 2097751.87,
+        "country": "PL",
+        "risk_category": "low",
+        "segment": "retail",
+        "transactions": 3602
+      },
+      {
+        "amount_total": 689717.99,
+        "country": "PL",
+        "risk_category": "medium",
+        "segment": "retail",
+        "transactions": 918
+      },
+      {
+        "amount_total": 72585.58,
+        "country": "US",
+        "risk_category": "high",
+        "segment": "retail",
+        "transactions": 115
+      },
+      {
+        "amount_total": 3204973.01,
+        "country": "US",
+        "risk_category": "low",
+        "segment": "retail",
+        "transactions": 5457
+      },
+      {
+        "amount_total": 458502.36,
+        "country": "US",
+        "risk_category": "medium",
+        "segment": "retail",
+        "transactions": 1111
+      },
+      {
+        "amount_total": 36461.83,
+        "country": "CZ",
+        "risk_category": "high",
+        "segment": "sme",
+        "transactions": 42
+      },
+      {
+        "amount_total": 1542992.08,
+        "country": "CZ",
+        "risk_category": "low",
+        "segment": "sme",
+        "transactions": 1294
+      },
+      {
+        "amount_total": 224472.97,
+        "country": "CZ",
+        "risk_category": "medium",
+        "segment": "sme",
+        "transactions": 186
+      },
+      {
+        "amount_total": 59161.11,
+        "country": "DE",
+        "risk_category": "high",
+        "segment": "sme",
+        "transactions": 42
+      },
+      {
+        "amount_total": 2993824.37,
+        "country": "DE",
+        "risk_category": "low",
+        "segment": "sme",
+        "transactions": 2641
+      },
+      {
+        "amount_total": 277125.35,
+        "country": "DE",
+        "risk_category": "medium",
+        "segment": "sme",
+        "transactions": 237
+      },
+      {
+        "amount_total": 36131.86,
+        "country": "FR",
+        "risk_category": "high",
+        "segment": "sme",
+        "transactions": 38
+      },
+      {
+        "amount_total": 970137.66,
+        "country": "FR",
+        "risk_category": "low",
+        "segment": "sme",
+        "transactions": 759
+      },
+      {
+        "amount_total": 274212.58,
+        "country": "FR",
+        "risk_category": "medium",
+        "segment": "sme",
+        "transactions": 233
+      },
+      {
+        "amount_total": 45403.69,
+        "country": "GB",
+        "risk_category": "high",
+        "segment": "sme",
+        "transactions": 31
+      },
+      {
+        "amount_total": 1482164.33,
+        "country": "GB",
+        "risk_category": "low",
+        "segment": "sme",
+        "transactions": 1283
+      },
+      {
+        "amount_total": 125905.04,
+        "country": "GB",
+        "risk_category": "medium",
+        "segment": "sme",
+        "transactions": 102
+      },
+      {
+        "amount_total": 5943.36,
+        "country": "PL",
+        "risk_category": "high",
+        "segment": "sme",
+        "transactions": 3
+      },
+      {
+        "amount_total": 794918.7,
+        "country": "PL",
+        "risk_category": "low",
+        "segment": "sme",
+        "transactions": 633
+      },
+      {
+        "amount_total": 346346.58,
+        "country": "PL",
+        "risk_category": "medium",
+        "segment": "sme",
+        "transactions": 339
+      },
+      {
+        "amount_total": 13206.64,
+        "country": "US",
+        "risk_category": "high",
+        "segment": "sme",
+        "transactions": 11
+      },
+      {
+        "amount_total": 945982.34,
+        "country": "US",
+        "risk_category": "low",
+        "segment": "sme",
+        "transactions": 837
+      },
+      {
+        "amount_total": 387741.48,
+        "country": "US",
+        "risk_category": "medium",
+        "segment": "sme",
+        "transactions": 332
+      }
+    ]
+  }
+}

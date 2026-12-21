@@ -1,0 +1,240 @@
+{
+  "after_run_id": "main-60k-volume",
+  "alerts": {
+    "after": 220,
+    "before": 191,
+    "by_rule": [
+      {
+        "after": 12,
+        "before": 16,
+        "change": -4,
+        "rule": "dormant_reactivation"
+      },
+      {
+        "after": 41,
+        "before": 41,
+        "change": 0,
+        "rule": "pass_through"
+      },
+      {
+        "after": 21,
+        "before": 21,
+        "change": 0,
+        "rule": "structuring"
+      },
+      {
+        "after": 146,
+        "before": 113,
+        "change": 33,
+        "rule": "velocity"
+      }
+    ],
+    "change": 29,
+    "change_percent": 15.18
+  },
+  "alerts_by_customer_dimension": {
+    "country": {
+      "after": {
+        "CZ": 33,
+        "DE": 28,
+        "FR": 42,
+        "GB": 33,
+        "PL": 37,
+        "US": 47
+      },
+      "before": {
+        "CZ": 26,
+        "DE": 25,
+        "FR": 35,
+        "GB": 29,
+        "PL": 32,
+        "US": 44
+      }
+    },
+    "risk_category": {
+      "after": {
+        "high": 11,
+        "low": 161,
+        "medium": 48
+      },
+      "before": {
+        "high": 10,
+        "low": 143,
+        "medium": 38
+      }
+    },
+    "segment": {
+      "after": {
+        "corporate": 24,
+        "retail": 150,
+        "sme": 46
+      },
+      "before": {
+        "corporate": 21,
+        "retail": 129,
+        "sme": 41
+      }
+    }
+  },
+  "before_run_id": "main-50k-baseline",
+  "configuration_changes": [],
+  "customer_mix": {
+    "country_after": {
+      "CZ": 334,
+      "DE": 350,
+      "FR": 346,
+      "GB": 326,
+      "PL": 312,
+      "US": 332
+    },
+    "country_before": {
+      "CZ": 334,
+      "DE": 350,
+      "FR": 346,
+      "GB": 326,
+      "PL": 312,
+      "US": 332
+    },
+    "risk_category_after": {
+      "high": 82,
+      "low": 1441,
+      "medium": 477
+    },
+    "risk_category_before": {
+      "high": 82,
+      "low": 1441,
+      "medium": 477
+    },
+    "segment_after": {
+      "corporate": 200,
+      "retail": 1422,
+      "sme": 378
+    },
+    "segment_before": {
+      "corporate": 200,
+      "retail": 1422,
+      "sme": 378
+    },
+    "snapshot_profile_after": {
+      "country_weights": {
+        "CZ": 0.16666666666666666,
+        "DE": 0.16666666666666666,
+        "FR": 0.16666666666666666,
+        "GB": 0.16666666666666666,
+        "PL": 0.16666666666666666,
+        "US": 0.16666666666666666
+      },
+      "risk_category_weights": {
+        "high": 0.05,
+        "low": 0.7,
+        "medium": 0.25
+      },
+      "segment_weights": {
+        "corporate": 0.1,
+        "retail": 0.7,
+        "sme": 0.2
+      },
+      "version": "synthetic-reference-v1"
+    },
+    "snapshot_profile_before": {
+      "country_weights": {
+        "CZ": 0.16666666666666666,
+        "DE": 0.16666666666666666,
+        "FR": 0.16666666666666666,
+        "GB": 0.16666666666666666,
+        "PL": 0.16666666666666666,
+        "US": 0.16666666666666666
+      },
+      "risk_category_weights": {
+        "high": 0.05,
+        "low": 0.7,
+        "medium": 0.25
+      },
+      "segment_weights": {
+        "corporate": 0.1,
+        "retail": 0.7,
+        "sme": 0.2
+      },
+      "version": "synthetic-reference-v1"
+    }
+  },
+  "data_quality_violations": {
+    "after": 781,
+    "before": 778,
+    "by_check_after": {
+      "account_opened_after_first_transaction": 30,
+      "duplicate_transaction_ids": 100,
+      "future_dated_transactions": 50,
+      "missing_or_zero_amount": 150,
+      "negative_credit_amount": 100,
+      "nonstandard_currency": 251,
+      "orphan_transactions": 100
+    },
+    "by_check_before": {
+      "account_opened_after_first_transaction": 27,
+      "duplicate_transaction_ids": 100,
+      "future_dated_transactions": 50,
+      "missing_or_zero_amount": 150,
+      "negative_credit_amount": 100,
+      "nonstandard_currency": 251,
+      "orphan_transactions": 100
+    }
+  },
+  "not_available_in_this_demo": [
+    "blacklist/reference-list version history",
+    "risk scoring model version history",
+    "external feed and production batch logs",
+    "confirmation that a repository change was deployed to production"
+  ],
+  "transactions": {
+    "clean_after": 59875,
+    "clean_before": 49875,
+    "dataset_identical": false,
+    "raw_after": 60375,
+    "raw_before": 50375
+  },
+  "transactions_by_customer_dimension": {
+    "country": {
+      "after": {
+        "CZ": 9007,
+        "DE": 12457,
+        "FR": 8528,
+        "GB": 10524,
+        "PL": 8805,
+        "US": 10554
+      },
+      "before": {
+        "CZ": 7417,
+        "DE": 10643,
+        "FR": 6882,
+        "GB": 8966,
+        "PL": 7173,
+        "US": 8794
+      }
+    },
+    "risk_category": {
+      "after": {
+        "high": 3116,
+        "low": 44190,
+        "medium": 12569
+      },
+      "before": {
+        "high": 2700,
+        "low": 36970,
+        "medium": 10205
+      }
+    },
+    "segment": {
+      "after": {
+        "corporate": 6454,
+        "retail": 42587,
+        "sme": 10834
+      },
+      "before": {
+        "corporate": 5397,
+        "retail": 35435,
+        "sme": 9043
+      }
+    }
+  }
+}
