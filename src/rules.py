@@ -68,9 +68,10 @@ RULES = {"structuring": structuring, "velocity": velocity,
          "pass_through": pass_through, "dormant_reactivation": dormant_reactivation}
 
 
-def run(conn, config):
+def run(conn, config, clean_ready=False):
     """Run every rule and store alerts: one per (rule, account), the hit with the largest amount."""
-    build_clean(conn, config["load_date"])
+    if not clean_ready:
+        build_clean(conn, config["load_date"])
     frames = []
     for name, rule in RULES.items():
         hits = rule(conn, config["rules"][name]).assign(rule=name)

@@ -12,13 +12,31 @@ money laundering and makes no claim to.
 
 ```bash
 pip install -r requirements.txt
-python -m src.run_all
+python -m src.run_all --run-id baseline
 python -m pytest
 ```
 
-`run_all` generates the data (seed 42), builds `output/aml.db` (SQLite), runs the checks and rules, and writes
-`output/report.html` plus `alerts.csv`, `dq_report.csv`, `transactions_daily.csv` for Power BI.
-Takes a few seconds. Smaller run: `python -m src.run_all --customers 200 --accounts 300 --transactions 5000`.
+The first run creates a reusable synthetic input snapshot in `output/snapshots/default`. Later runs reuse it,
+so changing rule configuration does not silently change the input data. Each run writes its SQLite database and
+reports to `output/runs/<run-id>` and writes a Git-visible evidence bundle to `evidence/runs/<run-id>`.
+
+For a 50k baseline and a 60k volume variant using the same original customers, accounts, and transactions:
+
+```bash
+python -m src.run_all --run-id baseline-50k --customers 2000 --accounts 3000 --transactions 50000 --snapshot-dir output/snapshots/base-50k
+python -m src.run_all --run-id volume-60k --snapshot-dir output/snapshots/base-50k --append-transactions 10000 --compare baseline-50k
+```
+
+For a rule-only comparison, change `config.json` and run again with the same `--snapshot-dir`, omitting
+`--append-transactions`. For a customer-mix/reference-data experiment, change `data_profile` in `config.json`
+and use a new `--snapshot-dir`; saved snapshots retain the profile used when they were created. Small first-time
+dataset: `python -m src.run_all --run-id small --customers 200 --accounts 300 --transactions 5000 --snapshot-dir output/snapshots/small`.
+
+Each `run_log.json` records the Git commit/branch, config and data hashes, data profile, transaction/customer counts,
+and metrics/timing for input generation, SQLite load, data-quality checks, cleaning, rules, evaluation, and report
+generation. The evidence bundle includes alert counts by rule and customer profile, per-rule evaluation metrics,
+transaction volumes by profile, the config snapshot, and a comparison report when `--compare <baseline-run-id>` is supplied. Raw snapshots stay local
+under ignored `output/`; logs and aggregate evidence under `evidence/` can be committed for Barko to inspect.
 
 ## How it fits together
 
@@ -36,7 +54,8 @@ generate_data.py ──> load_db.py ──> dq_checks.py ──> rules.py ──
 | `injected_label` | generator's ground truth (transaction, account, scenario). Only `evaluate.py` reads it |
 | `dq_report`, `alerts`, `evaluation` | outputs |
 
-All queries live in `sql/` and are read by Python. Rule thresholds live in `config.json`, not in code.
+All queries live in `sql/` and are read by Python. Rule thresholds and synthetic country, customer-segment, and
+risk-category distributions live in `config.json`. These are demo data profiles, not real bank reference data.
 
 ## Data-quality checks
 
@@ -61,10 +80,10 @@ create a velocity or structuring alert out of nothing.
 
 | Rule | Logic | Thresholds (`config.json`) |
 |---|---|---|
-| `structuring` | ≥ 3 credits at 90–100% of a threshold within 3 days (self-join) | `threshold` 10 000, `band` 0.9, `window_days` 3, `min_count` 3 |
-| `velocity` | day's count ≥ 5× or day's amount ≥ 20× the account's own median over its previous 30 active days | multipliers, `min_count` 8, `min_amount` 5 000, `min_history_days` 5 |
-| `pass_through` | credit ≥ 10 000 followed within 24 h by a debit of 95–100% of it (self-join) | `min_amount`, `window_hours`, `tolerance` 0.05 |
-| `dormant_reactivation` | ≥ 180 days with no transactions (`LAG`), then ≥ 5 transactions within 7 days | `dormant_days`, `burst_days`, `min_count` |
+| `structuring` | At least `min_count` credits within the configured band and time window | `threshold`, `band`, `window_days`, `min_count` |
+| `velocity` | Daily count or amount exceeds the account's recent active-day median by configured multipliers | `history_days`, `count_multiplier`, `amount_multiplier`, minimums |
+| `pass_through` | Credit followed by a near-equal debit within the configured time window | `min_amount`, `window_hours`, `tolerance` |
+| `dormant_reactivation` | Inactivity gap followed by a transaction burst | `dormant_days`, `burst_days`, `min_count` |
 
 The 10 000 structuring threshold is an arbitrary number chosen for the synthetic data, not a legal
 reporting threshold of any jurisdiction. Each rule writes one alert per account (its largest hit) to `alerts`
@@ -72,7 +91,7 @@ with a one-line explanation, e.g. `credit 77,739.39 followed by debit 76,639.45 
 
 ## Results: precision and recall
 
-Default run (seed 42), compared per rule at account level with `injected_label`. 1 357 planted transactions
+Original baseline run (seed 42), compared per rule at account level with `injected_label`. 1 357 planted transactions
 (1.3% of the total) on 220 accounts.
 
 | Rule | Alerted accounts | Planted | True positives | False positives | Missed | Precision | Recall |
@@ -103,13 +122,18 @@ scenarios, not confirmed cases.
 
 ## Report
 
-`output/report.html` (self-contained):
+`output/runs/<run-id>/report.html` (self-contained):
+
+Each run also exports `alerts_by_profile.csv`, `transactions_by_profile.csv`, and `customer_profile.csv` for
+comparing segment/country/risk-category effects.
 
 ![report](docs/report.png)
 
 ## Limitations
 
 - Not a production system. No case management, no customer-level aggregation, no sanctions or KYC data.
+- Synthetic country and risk-category distributions are not real reference data; no blacklist or versioned scoring model is included.
+- Stage timings are local runtime measurements, not external feed or production batch-processing logs.
 - Thresholds were chosen for this synthetic data and have no regulatory meaning.
 - Real AML monitoring is much harder: labels are rare and delayed, behaviour differs by segment, and
   launderers adapt to rules.

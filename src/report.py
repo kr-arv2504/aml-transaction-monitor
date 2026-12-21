@@ -36,10 +36,32 @@ def build(conn, out_dir):
         "SELECT account_id, COUNT(*) AS alerts, GROUP_CONCAT(rule, ', ') AS rules, "
         "ROUND(SUM(amount), 2) AS alerted_amount FROM alerts "
         "GROUP BY account_id ORDER BY alerts DESC, alerted_amount DESC LIMIT 10", conn)
+    alerts_by_profile = pd.read_sql(
+        "SELECT a.rule, c.segment, c.country, c.risk_category, COUNT(*) AS alert_count, "
+        "COUNT(DISTINCT a.account_id) AS alerted_accounts "
+        "FROM alerts a JOIN accounts ac ON ac.account_id = a.account_id "
+        "JOIN customers c ON c.customer_id = ac.customer_id "
+        "GROUP BY a.rule, c.segment, c.country, c.risk_category "
+        "ORDER BY a.rule, c.segment, c.country, c.risk_category", conn)
+    transactions_by_profile = pd.read_sql(
+        "SELECT c.segment, c.country, c.risk_category, COUNT(*) AS transaction_count, "
+        "ROUND(SUM(t.amount), 2) AS total_amount "
+        "FROM clean_transactions t JOIN accounts ac ON ac.account_id = t.account_id "
+        "JOIN customers c ON c.customer_id = ac.customer_id "
+        "GROUP BY c.segment, c.country, c.risk_category "
+        "ORDER BY c.segment, c.country, c.risk_category", conn)
+    customer_profile = pd.read_sql(
+        "SELECT segment, country, risk_category, COUNT(*) AS customer_count "
+        "FROM customers GROUP BY segment, country, risk_category "
+        "ORDER BY segment, country, risk_category", conn)
 
     dq.to_csv(out_dir / "dq_report.csv", index=False)
     alerts.to_csv(out_dir / "alerts.csv", index=False)
+    evaluation.to_csv(out_dir / "evaluation.csv", index=False)
     daily.to_csv(out_dir / "transactions_daily.csv", index=False)
+    alerts_by_profile.to_csv(out_dir / "alerts_by_profile.csv", index=False)
+    transactions_by_profile.to_csv(out_dir / "transactions_by_profile.csv", index=False)
+    customer_profile.to_csv(out_dir / "customer_profile.csv", index=False)
 
     fig, ax = plt.subplots(figsize=(8, 3))
     ax.barh(evaluation["rule"], evaluation["true_positives"], color="#2a7f62", label="planted scenario (TP)")
@@ -71,6 +93,9 @@ def build(conn, out_dir):
 <p class="note">Synthetic data. Educational project, not a production monitoring system.</p>
 <h2>Data quality</h2>{dq.to_html(index=False)}
 <h2>Alerts by rule vs planted scenarios</h2>{evaluation.to_html(index=False)}{rules_chart}
+<h2>Alerts by customer profile</h2>{alerts_by_profile.to_html(index=False)}
+<h2>Transactions by customer profile</h2>{transactions_by_profile.to_html(index=False)}
+<h2>Customer profile distribution</h2>{customer_profile.to_html(index=False)}
 <h2>Top 10 accounts by number of alerts</h2>{top.to_html(index=False, float_format="{:,.2f}".format)}
 <h2>Activity behind one alert</h2>{activity_chart}
 </body></html>"""

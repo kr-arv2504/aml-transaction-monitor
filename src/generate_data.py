@@ -23,17 +23,40 @@ def _dates(days_since_2015):
     return (pd.Timestamp("2015-01-01") + pd.to_timedelta(days_since_2015, unit="D")).strftime("%Y-%m-%d")
 
 
-def generate(n_customers=2000, n_accounts=3000, n_transactions=100_000, seed=42):
+def _profile_weights(profile, key, categories, defaults):
+    configured = profile.get(key)
+    if configured is None:
+        return [defaults[category] for category in categories]
+    if set(configured) != set(categories):
+        raise ValueError(f"{key} must specify exactly: {', '.join(categories)}")
+    weights = [float(configured[category]) for category in categories]
+    if any(weight < 0 for weight in weights) or not np.isclose(sum(weights), 1.0):
+        raise ValueError(f"{key} weights must be non-negative and sum to 1")
+    return weights
+
+
+def generate(n_customers=2000, n_accounts=3000, n_transactions=100_000, seed=42, data_profile=None):
     """Return dict of DataFrames: customers, accounts, transactions, injected_label."""
     rng = np.random.default_rng(seed)
+    data_profile = data_profile or {}
+    countries = list(COUNTRY_CCY)
+    segments = list(SEGMENT_MU)
+    risk_categories = ["low", "medium", "high"]
+    country_weights = _profile_weights(
+        data_profile, "country_weights", countries, {country: 1 / len(countries) for country in countries})
+    segment_weights = _profile_weights(
+        data_profile, "segment_weights", segments, {"retail": 0.7, "sme": 0.2, "corporate": 0.1})
+    risk_weights = _profile_weights(
+        data_profile, "risk_category_weights", risk_categories, {"low": 0.7, "medium": 0.25, "high": 0.05})
 
     cust_open = rng.integers(0, 3600, n_customers)
     customers = pd.DataFrame({
         "customer_id": _ids("C", n_customers),
-        "country": rng.choice(list(COUNTRY_CCY), n_customers),
-        "segment": rng.choice(list(SEGMENT_MU), n_customers, p=[0.7, 0.2, 0.1]),
+        "country": rng.choice(countries, n_customers,
+                               p=None if np.allclose(country_weights, 1 / len(countries)) else country_weights),
+        "segment": rng.choice(segments, n_customers, p=segment_weights),
         "opened_date": _dates(cust_open),
-        "risk_category": rng.choice(["low", "medium", "high"], n_customers, p=[0.7, 0.25, 0.05]),
+        "risk_category": rng.choice(risk_categories, n_customers, p=risk_weights),
     })
 
     owner = rng.integers(0, n_customers, n_accounts)
@@ -132,3 +155,38 @@ def generate(n_customers=2000, n_accounts=3000, n_transactions=100_000, seed=42)
 
     return {"customers": customers, "accounts": accounts,
             "transactions": transactions, "injected_label": injected_label}
+
+
+def append_transactions(frames, count, seed=43):
+    """Append valid ordinary transactions while preserving the original snapshot rows."""
+    if count < 0:
+        raise ValueError("count must be non-negative")
+    if count == 0:
+        return frames
+
+    rng = np.random.default_rng(seed)
+    customers = frames["customers"].set_index("customer_id")
+    account_data = frames["accounts"].copy()
+    account_data["country"] = account_data["customer_id"].map(customers["country"])
+    account_data["segment"] = account_data["customer_id"].map(customers["segment"])
+    selected = rng.integers(0, len(account_data), count)
+    chosen = account_data.iloc[selected].reset_index(drop=True)
+    segment_mu = chosen["segment"].map(SEGMENT_MU).to_numpy(dtype=float)
+    home_currency = chosen["country"].map(COUNTRY_CCY).to_numpy(dtype=object)
+    seconds = rng.integers(0, 365 * DAY, count)
+    timestamps = pd.Timestamp("2025-01-01") + pd.to_timedelta(seconds, unit="s")
+    existing_ids = frames["transactions"]["transaction_id"].dropna().astype(str)
+    last_id = max((int(value[1:]) for value in existing_ids if value.startswith("T") and value[1:].isdigit()),
+                  default=0)
+    extra = pd.DataFrame({
+        "transaction_id": [f"T{i:07d}" for i in range(last_id + 1, last_id + count + 1)],
+        "account_id": chosen["account_id"].to_numpy(),
+        "ts": timestamps.strftime(TS_FORMAT),
+        "amount": np.round(rng.lognormal(segment_mu, 1.0), 2),
+        "currency": np.where(rng.random(count) < 0.9, home_currency, "EUR"),
+        "type": rng.choice(["credit", "debit"], count),
+        "counterparty_country": rng.choice(list(COUNTRY_CCY), count),
+    })
+    result = dict(frames)
+    result["transactions"] = pd.concat([frames["transactions"], extra], ignore_index=True)
+    return result

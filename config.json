@@ -1,5 +1,11 @@
 {
   "load_date": "2025-12-31",
+  "data_profile": {
+    "version": "synthetic-reference-v1",
+    "country_weights": {"PL": 0.16666666666666666, "DE": 0.16666666666666666, "FR": 0.16666666666666666, "GB": 0.16666666666666666, "US": 0.16666666666666666, "CZ": 0.16666666666666666},
+    "segment_weights": {"retail": 0.7, "sme": 0.2, "corporate": 0.1},
+    "risk_category_weights": {"low": 0.7, "medium": 0.25, "high": 0.05}
+  },
   "rules": {
     "structuring": {"threshold": 11000, "band": 0.8, "window_days": 3, "min_count": 3},
     "velocity": {"history_days": 30, "min_history_days": 5, "count_multiplier": 4, "min_count": 8, "amount_multiplier": 15, "min_amount": 5000},
