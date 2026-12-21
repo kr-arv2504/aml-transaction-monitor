@@ -203,11 +203,14 @@ def main(argv=None):
         json.dumps(config, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     (evidence_dir / "run_log.json").write_text(
         json.dumps(run_log, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    latest_log = ROOT / "run_log.json"
+    latest_log.write_text(json.dumps(run_log, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
     print(dq.to_string(index=False), end="\n\n")
     print(evaluation.to_string(index=False), end="\n\n")
     print(f"{len(alerts)} alerts. Report: {out_dir / 'report.html'}")
     print(f"Run evidence: {evidence_dir / 'run_log.json'}")
+    print(f"Latest run log: {latest_log}")
     if args.compare:
         print(f"Before/after analysis: {evidence_dir / 'comparison.md'}")
 

@@ -36,7 +36,8 @@ Each `run_log.json` records the Git commit/branch, config and data hashes, data 
 and metrics/timing for input generation, SQLite load, data-quality checks, cleaning, rules, evaluation, and report
 generation. The evidence bundle includes alert counts by rule and customer profile, per-rule evaluation metrics,
 transaction volumes by profile, the config snapshot, and a comparison report when `--compare <baseline-run-id>` is supplied. Raw snapshots stay local
-under ignored `output/`; logs and aggregate evidence under `evidence/` can be committed for Barko to inspect.
+under ignored `output/`. The latest run is also copied to the root-level `run_log.json` for easy discovery. Run logs
+and aggregate evidence under `evidence/` are not ignored; add and push them to GitHub for Barko to inspect.
 
 ## How it fits together
 
