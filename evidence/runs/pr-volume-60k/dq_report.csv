@@ -1,0 +1,8 @@
+check_name,violations,total,share
+duplicate_transaction_ids,100,60375,0.0016563146997929607
+missing_or_zero_amount,150,60375,0.002484472049689441
+negative_credit_amount,100,60375,0.0016563146997929607
+orphan_transactions,100,60375,0.0016563146997929607
+future_dated_transactions,50,60375,0.0008281573498964803
+account_opened_after_first_transaction,30,3000,0.01
+nonstandard_currency,251,60375,0.004157349896480331

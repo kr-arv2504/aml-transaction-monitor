@@ -1,6 +1,6 @@
 {
   "comparison": {
-    "after_run_id": "main-60k-volume",
+    "after_run_id": "pr-volume-60k",
     "alerts": {
       "after": 220,
       "before": 191,
@@ -297,11 +297,11 @@
     "no external feed or production batch logs in this demo",
     "repository state does not prove deployment to production"
   ],
-  "generated_at": "2026-12-21T06:11:50.887262+00:00",
-  "git_branch": "main",
-  "git_commit": "bfa528178efa0452039f5a9864c99d718cde6763",
-  "output_dir": "output\\runs\\main-60k-volume",
-  "run_id": "main-60k-volume",
+  "generated_at": "2026-12-21T06:18:26.986946+00:00",
+  "git_branch": "demo/alert-volume-increase",
+  "git_commit": "ca4abddff709ccc806d20f3ea52416d668dcdf4a",
+  "output_dir": "output\\runs\\pr-volume-60k",
+  "run_id": "pr-volume-60k",
   "seed": 42,
   "snapshot": {
     "appended_transactions": 10000,
@@ -358,7 +358,7 @@
         "sme": 378
       },
       "dataset_sha256": "a7b2cb258410e201a43bb4cee2c4899c37b10857ed23c3df30e5e645fbcc992f",
-      "duration_seconds": 0.333,
+      "duration_seconds": 0.3305,
       "row_counts": {
         "accounts": 3000,
         "customers": 2000,
@@ -371,7 +371,7 @@
       "stage": "generate_or_load_inputs"
     },
     {
-      "duration_seconds": 0.2324,
+      "duration_seconds": 0.2114,
       "stage": "load_sqlite",
       "table_rows": {
         "accounts": 3000,
@@ -382,7 +382,7 @@
     },
     {
       "checks": 7,
-      "duration_seconds": 0.2223,
+      "duration_seconds": 0.1789,
       "stage": "data_quality",
       "violations": 781,
       "violations_by_check": {
@@ -397,7 +397,7 @@
     },
     {
       "clean_rows": 59875,
-      "duration_seconds": 0.1328,
+      "duration_seconds": 0.1314,
       "excluded_rows": 500,
       "raw_rows": 60375,
       "stage": "clean_transactions"
@@ -410,7 +410,7 @@
         "structuring": 21,
         "velocity": 146
       },
-      "duration_seconds": 2.0652,
+      "duration_seconds": 2.1835,
       "stage": "aml_rules"
     },
     {
@@ -461,7 +461,7 @@
       "stage": "evaluation"
     },
     {
-      "duration_seconds": 0.4277,
+      "duration_seconds": 0.3832,
       "output_files": [
         "alerts.csv",
         "alerts_by_profile.csv",
